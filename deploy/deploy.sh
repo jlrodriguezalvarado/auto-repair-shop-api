@@ -199,3 +199,11 @@ rolling_replace api "${REGISTRY_HOST}/mechanics/api:${APP_VERSION}" django 1
 rolling_replace web "${REGISTRY_HOST}/mechanics/web:${WEB_VERSION}" static 1
 echo "==> Stack ready"
 "${COMPOSE[@]}" ps
+if [[ -x "${ROOT}/image-retention.sh" ]]; then
+  echo "==> Image retention (host + registry)"
+  if ! "${ROOT}/image-retention.sh"; then
+    echo "WARN: image retention failed after a healthy deploy; deploy still succeeded" >&2
+  fi
+else
+  echo "WARN: image retention script missing or not executable: ${ROOT}/image-retention.sh" >&2
+fi
